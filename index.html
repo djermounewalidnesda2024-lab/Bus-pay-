@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0757c8">
+<title>BusPay | الدفع الذكي للحافلات</title>
+<style>
+:root{--blue:#0757c8;--blue2:#0b75ee;--ink:#10233f;--muted:#687991;--bg:#f3f7fc;--line:#e2eaf4;--green:#15965c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#0645a7,#0879ed);color:white;padding:20px 18px 26px;border-radius:0 0 25px 25px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:25px;font-weight:900;letter-spacing:.2px}.brand span{color:#ffb02e}
+.pill{font-size:12px;background:#ffffff25;border:1px solid #ffffff55;padding:6px 10px;border-radius:20px}
+h1{font-size:23px;margin:22px 0 5px}header p{margin:0;color:#e4efff;font-size:14px}
+main{max-width:620px;margin:auto;padding:16px 15px 92px}
+.balance{margin-top:-7px;background:white;border:1px solid var(--line);border-radius:17px;padding:15px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 5px 18px #12345a0c}
+.small{font-size:12px;color:var(--muted)}.amount{font-size:22px;font-weight:850;margin-top:4px}.demo{font-size:11px;color:#986000;background:#fff4d9;border-radius:20px;padding:6px 9px}
+.section-title{font-size:17px;font-weight:800;margin:22px 2px 11px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.action{background:white;border:1px solid var(--line);border-radius:17px;padding:16px 12px;text-align:right;min-height:116px;cursor:pointer;color:var(--ink);box-shadow:0 4px 14px #12345a08}
+.action .ico{font-size:26px;display:block;margin-bottom:9px}.action b{display:block;font-size:15px}.action small{display:block;color:var(--muted);margin-top:4px;font-size:12px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:13px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #d9e3ef;border-radius:11px;background:white;font:inherit;color:var(--ink)}
+button{font:inherit;cursor:pointer}.primary{width:100%;border:0;border-radius:12px;background:var(--blue);color:white;padding:13px;font-weight:800;margin-top:15px}.secondary{border:1px solid var(--line);background:#f7faff;color:var(--blue);border-radius:11px;padding:10px 13px;font-weight:700}
+.hidden{display:none!important}.ticket{border:1px dashed #9eb8d8;border-radius:16px;padding:16px;text-align:center;background:#fbfdff;margin-top:14px}
+.qrbox{background:white;display:inline-flex;padding:10px;border:1px solid var(--line);border-radius:12px;margin:10px auto}
+#qrcode img,#qrcode canvas{display:block;margin:auto}
+.ticket-id{font-weight:800;letter-spacing:1px}.success{color:var(--green);font-weight:800}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:var(--muted);font-size:12px;padding:4px 10px}nav button.active{color:var(--blue);font-weight:800}
+.note{font-size:12px;color:var(--muted);line-height:1.7}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+#reader{width:100%;overflow:hidden;border-radius:12px;margin-top:10px}
+footer{text-align:center;color:#91a0b4;font-size:11px;padding:15px}
+</style>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0757c8"></head>
+<body>
+<header>
+ <div class="top"><div class="brand">Bus<span>Pay</span></div><div class="pill">نسخة تجريبية · Demo</div></div>
+ <h1>تنقّل بسهولة، وادفع بذكاء</h1>
+ <p>تذكرتك الرقمية للحافلات في مكان واحد</p>
+</header>
+<main>
+ <div class="balance"><div><div class="small">محفظتي التجريبية</div><div class="amount">0.00 دج</div></div><div class="demo">لا توجد أموال حقيقية</div></div>
+
+ <section id="home">
+  <div class="section-title">ماذا تريد أن تفعل؟</div>
+  <div class="actions">
+   <button class="action" onclick="show('scan')"><span class="ico">▦</span><b>امسح QR وادفع</b><small>امسح الرمز الموجود في الحافلة</small></button>
+   <button class="action" onclick="show('buy')"><span class="ico">🎫</span><b>اشترِ تذكرة</b><small>اشترِ ثم اعرض رمزك للسائق</small></button>
+   <button class="action" onclick="show('history')"><span class="ico">🧾</span><b>تذاكري</b><small>عرض التذاكر التجريبية</small></button>
+   <button class="action" onclick="show('help')"><span class="ico">🌍</span><b>اللغة والمساعدة</b><small>معلومات عن BusPay</small></button>
+  </div>
+  <div class="section-title">كيف يعمل BusPay؟</div>
+  <div class="panel"><div class="row"><div>1️⃣ اختر رحلتك</div><div>2️⃣ ادفع تجريبياً</div></div><p class="note">3️⃣ احصل على تذكرة برمز QR فريد، ثم يعرضها هاتفك للتحقق عند الصعود.</p></div>
+ </section>
+
+ <section id="buy" class="hidden">
+  <div class="section-title">شراء تذكرة تجريبية</div>
+  <div class="panel">
+   <label>المدينة</label><select id="city"><option>باتنة</option><option>خنشلة</option><option>قسنطينة</option><option>الجزائر العاصمة</option><option>مدينة أخرى</option></select>
+   <label>محطة الانطلاق</label><input id="from" placeholder="مثال: محطة وسط المدينة">
+   <label>الوجهة</label><input id="to" placeholder="أدخل وجهتك">
+   <label>سعر التذكرة (دج) — تجريبي</label><input id="price" type="number" min="1" value="50">
+   <button class="primary" onclick="buyTicket()">إنشاء تذكرة تجريبية</button>
+   <p class="note">هذا الزر لا يخصم المال. الدفع الحقيقي سيضاف بعد ربط BusPay بمزوّد دفع مرخّص.</p>
+  </div>
+  <div id="ticket" class="ticket hidden"><div class="success">✓ تذكرة تجريبية جاهزة</div><p id="trip"></p><div class="qrbox"><div id="qrcode"></div></div><div class="ticket-id" id="ticketid"></div><p class="note">اعرض هذا الرمز على جهاز التحقق. هذه التذكرة للعرض والاختبار فقط وليست صالحة للسفر.</p></div>
+ </section>
+
+ <section id="scan" class="hidden">
+  <div class="section-title">مسح رمز الحافلة</div>
+  <div class="panel">
+   <p class="note">اسمح للمتصفح باستخدام الكاميرا، ووجّهها نحو رمز QR التجريبي المثبّت في الحافلة. يلزم اتصال بالإنترنت لتحميل قارئ QR.</p>
+   <button class="primary" onclick="startScan()">تشغيل الكاميرا</button>
+   <div id="reader"></div><div id="scanresult" class="note"></div>
+   <button class="secondary" onclick="stopScan()">إيقاف الكاميرا</button>
+   <p class="note">لا تدخل بيانات بطاقة بنكية هنا. نتيجة المسح في هذه النسخة لا تنفذ أي دفع حقيقي.</p>
+  </div>
+ </section>
+
+ <section id="history" class="hidden"><div class="section-title">تذاكري</div><div class="panel" id="historylist"><p class="note">لا توجد تذاكر بعد. جرّب إنشاء تذكرة من الصفحة الرئيسية.</p></div></section>
+ <section id="help" class="hidden"><div class="section-title">حول BusPay</div><div class="panel"><b>BusPay — الدفع الذكي للحافلات</b><p class="note">مشروع يهدف إلى تسهيل شراء تذاكر النقل العام باستخدام QR Code، مع إمكانية التوسع إلى مدن ودول متعددة.</p><p class="note">النسخة الحالية نموذج أولي: لا يوجد دفع حقيقي، ولا اعتماد من شركات النقل، ولا تحقق رسمي من التذاكر.</p><label>اللغة</label><select onchange="alert('سيتم تفعيل تعدد اللغات في مرحلة لاحقة.')"><option>العربية</option><option>Français — قريباً</option><option>English — قريباً</option></select></div></section>
+</main>
+<nav>
+ <button class="active" onclick="show('home',this)">⌂<br>الرئيسية</button>
+ <button onclick="show('buy',this)">🎫<br>شراء</button>
+ <button onclick="show('scan',this)">▦<br>مسح</button>
+ <button onclick="show('history',this)">▤<br>تذاكري</button>
+</nav>
+<footer>BusPay © 2026 · Prototype</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+let tickets=[],scanner=null;
+function show(id,btn){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ if(id!=='scan')stopScan();
+}
+function makeId(){return 'BP-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase()}
+function buyTicket(){
+ const city=document.getElementById('city').value,from=document.getElementById('from').value.trim(),to=document.getElementById('to').value.trim(),price=Number(document.getElementById('price').value);
+ if(!from||!to||!Number.isFinite(price)||price<=0){alert('أدخل محطة الانطلاق والوجهة وسعراً صحيحاً.');return}
+ const t={id:makeId(),city,from,to,price,date:new Date().toLocaleString('ar-DZ')};tickets.unshift(t);
+ document.getElementById('trip').textContent=city+' · '+from+' ← '+to+' · '+price+' دج (تجريبي)';
+ document.getElementById('ticketid').textContent=t.id;
+ document.getElementById('qrcode').innerHTML='';
+ if(window.QRCode)new QRCode(document.getElementById('qrcode'),{text:JSON.stringify({app:'BusPay',ticket:t.id,city,from,to,status:'DEMO_ONLY'}),width:180,height:180});
+ else document.getElementById('qrcode').textContent=t.id;
+ document.getElementById('ticket').classList.remove('hidden');renderHistory();
+}
+function renderHistory(){
+ const box=document.getElementById('historylist');
+ if(!tickets.length){box.innerHTML='<p class="note">لا توجد تذاكر بعد.</p>';return}
+ box.innerHTML=tickets.map(t=>`<div style="padding:10px 0;border-bottom:1px solid #e2eaf4"><b>${t.from} ← ${t.to}</b><div class="small">${t.city} · ${t.price} دج · ${t.date}</div><div class="small">${t.id} · تجريبية</div></div>`).join('');
+}
+async function startScan(){
+ const out=document.getElementById('scanresult');
+ if(!window.Html5Qrcode){out.textContent='تعذر تحميل قارئ QR. تحقق من الإنترنت.';return}
+ try{
+  scanner=new Html5Qrcode('reader');
+  await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:230,height:230}},decoded=>{
+   out.textContent='تمت قراءة الرمز: '+decoded+' — لم يتم تنفيذ أي دفع.';
+   stopScan();
+  },()=>{});
+ }catch(e){out.textContent='لم نتمكن من تشغيل الكاميرا. اسمح للمتصفح باستخدامها وافتح الصفحة عبر اتصال آمن HTTPS.'}
+}
+async function stopScan(){if(scanner){try{if(scanner.isScanning)await scanner.stop();scanner.clear()}catch(e){}scanner=null}}
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></body>
+</html>

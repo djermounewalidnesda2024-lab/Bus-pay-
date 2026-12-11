@@ -1,0 +1,20 @@
+{
+  "name": "BusPay - Smart Bus Payment",
+  "short_name": "BusPay",
+  "description": "تذاكر الحافلات الرقمية عبر QR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f7fc",
+  "theme_color": "#0757c8",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
