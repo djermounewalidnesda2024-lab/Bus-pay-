@@ -1,0 +1,50 @@
+name: Build BusPay APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'BusPay_Android_Project.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Android project
+        run: |
+          unzip -q BusPay_Android_Project.zip -d extracted
+          ls -la extracted
+          test -f extracted/BusPay_Android/app/build.gradle
+
+      - name: Build APK
+        run: |
+          cd extracted/BusPay_Android
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BusPay-Android-APK
+          path: extracted/BusPay_Android/app/build/outputs/apk/debug/app-debug.apk
